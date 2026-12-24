@@ -19,6 +19,21 @@ Data: 1,905 Google Play reviews (8+ words) of the **WordPress Android app**, Apr
 
 Embeddings: `BAAI/bge-small-en-v1.5` via fastembed, run locally (no API calls). All 1,905 reviews are clustered; the labels are used only to score.
 
+### How reliable are the labels?
+
+The 200 labels were made by an AI annotator (Claude) following [docs/themes.md](docs/themes.md). A human then labelled 40 of them **blind**, without seeing the AI's labels ([scripts/agreement.py](scripts/agreement.py); raw labels in `labels/themes_human.csv`):
+
+| | Result |
+|---|---|
+| Human and AI agree | 22 of 40 (55%) |
+| Cohen's kappa | 0.47 (moderate) |
+
+Where they disagreed:
+- **Mixed reviews** ("good app, but it crashes sometimes"): the human usually chose praise, the AI the problem or request, as the guide says. This was the largest group, so the one-theme-per-review rule is the weak point; real feedback needs several themes per review.
+- **`other` vs a specific area:** for general complaints ("very slow… can't find people to follow") the human chose `other` 7 times where the AI chose a specific area.
+
+This changes how to read the results: **the classifier's 72% is agreement with the AI's labels, and a person agrees with those labels only about 55% of the time,** so the classifier has partly learned the AI annotator's style. Judged by a person, every method above would probably score lower. The ranking (classifier > clustering ≈ keywords) is measured on the same labels for all methods, so it is the more trustworthy finding.
+
 What this shows:
 - **Clustering matched hand-written keyword rules with no rules at all,** and gave nearly the same clusters on every run (stability 0.89 to 0.93).
 - **Labelling 200 reviews and training a classifier beat both** (72% vs 61%). So the design uses each for what it is good at: clustering to *discover* themes, the classifier to *track* known themes week to week.
@@ -62,7 +77,7 @@ Media uploads
 Editor
 > I cannot even see what to write. Half of my page is hidden by another half. How do I fix this?????
 
-Themes are assigned automatically and are right about 7 times in 10, so treat small changes with care.
+Themes are assigned automatically: they match the reference labels about 7 times in 10, and people often disagree about themes too, so treat small changes with care.
 ```
 
 ## Run it
@@ -81,8 +96,8 @@ uv run python scripts/digest.py --week 2016-07-11
 Theme definitions and hard cases: [docs/themes.md](docs/themes.md).
 
 ## Limitations
-- **The 200 labels were made by an AI annotator** (Claude), following docs/themes.md, and have not yet been checked by a person. `scripts/make_annotation_sheet.py` and `scripts/agreement.py` are ready for a blind human check of 40 of them.
+- **The 200 labels were made by an AI annotator** (Claude) following docs/themes.md; a human labelled 40 of them blind and agreed on 22 (κ 0.47). All accuracy figures above are agreement with the AI labels, so they are an upper estimate of how often a person would agree with the system.
 - 200 labels across 8 themes leaves some themes with 13 to 15 examples, so per-theme scores are noisy.
-- One theme per review: reviews that raise two issues are forced into one.
+- One theme per review: reviews that raise two issues are forced into one, and the human check shows this is where annotators disagree most. Multi-label themes are the obvious next step.
 - The classifier is about 72% accurate, so week-to-week changes of one or two reviews are noise; the digest flags a theme only when it is at least 2 above its usual level, and says how accurate the themes are.
 - The reviews are from 2016 to 2017, of one open-source app.
