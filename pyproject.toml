@@ -1,0 +1,29 @@
+[project]
+name = "feedback-themes"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Yusuf Olaniyi", email = "olaniyiyusuf2000@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastembed>=0.10.0",
+    "groq>=1.7.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "scikit-learn>=1.10.0",
+]
+
+[project.scripts]
+feedback-themes = "feedback_themes:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
